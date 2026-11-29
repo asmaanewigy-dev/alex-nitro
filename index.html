@@ -172,6 +172,14 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 #touch button.on{filter:brightness(1.6);transform:scale(.96)}
 #touch button.ag{background:rgba(6,19,30,.6)}
 #touch button.ag.act{background:rgba(74,216,137,.55)}
+#touch button.gy{background:rgba(6,19,30,.6)}
+#touch button.gy.act{background:rgba(63,192,224,.6)}
+#touch .steer.off{visibility:hidden}
+#tilt{position:absolute;left:50%;top:max(132px,calc(env(safe-area-inset-top,0px) + 132px));transform:translateX(-50%);pointer-events:auto;display:grid;justify-items:center;gap:4px;padding:8px 14px;border-radius:14px;background:rgba(6,19,30,.6);touch-action:none}
+#tilt .tb{position:relative;width:min(46vw,220px);height:8px;border-radius:4px;background:rgba(255,255,255,.2)}
+#tilt .tb::after{content:'';position:absolute;left:50%;top:-4px;width:2px;height:16px;background:rgba(255,255,255,.5)}
+#tilt .tb i{position:absolute;top:-5px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--tram);box-shadow:0 0 10px rgba(255,198,41,.7)}
+#tilt small{font-size:.72rem;color:var(--muted);white-space:nowrap}
 #touch .grp:last-child{grid-area:pedals}
 #touch .grp{display:flex;gap:10px;pointer-events:auto}
 #touch button{width:74px;height:74px;border-radius:50%;padding:0;font-size:1.6rem;background:rgba(6,19,30,.6);border:2px solid rgba(255,255,255,.25);touch-action:none}
@@ -221,8 +229,10 @@ body.touch .hud-speed{bottom:100px}
  #touch button span{font-size:.7rem}
  body.touch .hud-speed{bottom:auto;top:128px;left:auto;right:max(12px,env(safe-area-inset-right,0px))}
  body.touch .nitro{bottom:auto;top:132px}
+ #tilt{top:212px}
 }
-@media (max-height:460px){#touch{grid-template-areas:'steer mid pedals'}#touch .grp.mid{align-self:end}body.touch .hud-speed{bottom:auto;top:150px}body.touch .nitro{bottom:auto;top:96px;left:auto;right:max(14px,env(safe-area-inset-right,0px))}}
+@media (max-height:460px) and (max-width:700px){#touch .steer{width:150px!important;height:90px}#touch button.pedal{width:62px!important;height:90px!important}#touch button.pedal.gas{width:70px!important;height:104px!important}#touch .grp.mid button{width:44px!important;height:44px!important}}
+@media (max-height:460px){#touch .steer{width:min(28vw,220px)}#touch .grp.mid{gap:6px}#touch .grp.mid button{width:50px;height:50px;font-size:.95rem}#touch .grp.mid button span{font-size:.62rem}#touch{grid-template-areas:'steer mid pedals'}#touch .grp.mid{align-self:end}body.touch .hud-speed{bottom:auto;top:150px}body.touch .nitro{bottom:auto;top:96px;left:auto;right:max(14px,env(safe-area-inset-right,0px))}}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 
@@ -247,13 +257,14 @@ body.touch .hud-speed{bottom:100px}
     <div class="hud-speed" id="hSpeedBox"><b id="hSpeed">٠</b><small>كم/س</small></div>
     <div class="nitro"><span>NITRO</span><i><b id="hNitro"></b></i></div>
     <div id="combo"></div>
+    <div id="tilt" hidden><div class="tb"><i></i></div><small>ميّل الموبايل زي الدركسيون · دوس هنا للمعايرة</small></div>
     <div id="toast"></div>
     <div id="count"></div>
   </div>
 
   <div id="touch" hidden dir="ltr">
     <div class="grp steer" id="steerPad" role="group" aria-label="الدركسيون: حرّك صباعك يمين وشمال"><span class="sp-l">◀</span><span class="sp-r">▶</span></div>
-    <div class="grp mid"><button type="button" class="nit" data-k="nitro">N<span>نيترو</span></button><button type="button" class="drf" data-k="hand">↯<span>دريفت</span></button><button type="button" class="gr" id="tGear">D<span>فتيس</span></button><button type="button" class="ag" id="tAuto">A<span>أوتو</span></button></div>
+    <div class="grp mid"><button type="button" class="nit" data-k="nitro">N<span>نيترو</span></button><button type="button" class="drf" data-k="hand">↯<span>دريفت</span></button><button type="button" class="gr" id="tGear">D<span>فتيس</span></button><button type="button" class="ag" id="tAuto">A<span>أوتو</span></button><button type="button" class="gy" id="tGyro">🎮<span>جيرو</span></button></div>
     <div class="grp pedals"><button type="button" class="brk pedal" data-k="down">■<span>فرامل</span></button><button type="button" class="gas pedal" data-k="up">▲<span>بنزين</span></button></div>
   </div>
 
@@ -1418,7 +1429,7 @@ function startLevel(li){
  auInit();buildLevel(li);
  Object.assign(G,{gear:'D',nitro:.5,drift:false,driftAng:0,driftScore:0,air:false,airT:0,spin:0,rev:false,boost:false,parts:[],pos:0,x:0,speed:0,steer:0,time:LV.time,money:0,crashes:0,coins:0,sky:0,shake:0,crashCd:0,attract:false,brake:false});
  $('#hTarget').textContent=money(targetMoney);$('#hFrom').textContent=LV.from;$('#hTo').textContent=LV.to;$('#hLvl').textContent='المرحلة '+ar(li+1);
- show(null);$('#hud').hidden=false;$('#touch').hidden=!isTouch;requestAnimationFrame(measureTouch);
+ show(null);$('#hud').hidden=false;$('#touch').hidden=!isTouch;gyUI();requestAnimationFrame(measureTouch);
  if(isTouch){try{const de=document.documentElement;if(!document.fullscreenElement&&de.requestFullscreen)de.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}
   if(matchMedia('(orientation:portrait)').matches)setTimeout(()=>toast('لف الموبايل بالعرض 📱↻'),900)}
  updGearUI();state='count';G.count=3.2;$('#count').textContent='';$('#combo').textContent='';
@@ -1432,8 +1443,9 @@ function update(dt){
  const car=carById(S.car),max=car.max;
  const oldPos=G.pos;
  const pSeg0=findSeg(G.pos+PLAYERZ);const pct=Math.abs(G.speed)/max;const dx=dt*2*pct;const sdx=dt*2*Math.min(1,Math.max(pct,Math.min(.4,pct*6)));
- const steerIn=(keys.left?-1:0)+(keys.right?1:0);
- G.steer+=(steerIn-G.steer)*Math.min(1,dt*12);
+ let steerIn=(keys.left?-1:0)+(keys.right?1:0),steerAmt=steerIn;
+ if(!steerIn&&GY.on){steerAmt=GY.steer;steerIn=Math.abs(GY.steer)>.3?Math.sign(GY.steer):0}
+ G.steer+=(steerAmt-G.steer)*Math.min(1,dt*12);
  // nitro
  const useN=keys.nitro&&G.nitro>0&&G.speed>0&&!G.air&&G.gear==='D';if(useN)G.nitro=Math.max(0,G.nitro-dt*.32);
  if(useN&&!G.boost)tone([180,360],.08,'sawtooth',.04);G.boost=useN;
@@ -1451,7 +1463,7 @@ function update(dt){
   $('#combo').textContent=`دريفت ${money(G.driftScore)} ج`;
   if(!keys.hand||G.speed<max*.22||G.air){G.drift=false;$('#combo').textContent='';if(G.driftScore>LV.coin*2){const v=Math.round(G.driftScore/1000)*1000;G.money+=v;toast(`دريفت! +${money(v)} ج`,'good');tone([660,990],.06,'triangle',.06)}}}
  else G.driftAng+=(0-G.driftAng)*Math.min(1,dt*6);
- if(!G.air){G.x+=sdx*steerIn*car.hand*1.35*(G.drift?.45:1)*(G.speed<0?-1:1);G.x-=dx*pct*pSeg0.curve*CENTRI*(G.drift?.4:1)}
+ if(!G.air){G.x+=sdx*steerAmt*car.hand*1.35*(G.drift?.45:1)*(G.speed<0?-1:1);G.x-=dx*pct*pSeg0.curve*CENTRI*(G.drift?.4:1)}
  // throttle / brake / reverse
  G.brake=keys.down&&Math.abs(G.speed)>10;
  if(!G.air){
@@ -1561,6 +1573,24 @@ document.querySelectorAll('#touch button[data-k]').forEach(b=>{const k=b.dataset
  pad.addEventListener('pointermove',e=>{if(e.pointerId===id)set(e)});
  const off=e=>{if(e.pointerId!==id)return;id=null;keys.left=keys.right=false;pad.classList.remove('L','R')};pad.addEventListener('pointerup',off);pad.addEventListener('pointercancel',off);pad.addEventListener('lostpointercapture',off)}
 $('#touch').addEventListener('contextmenu',e=>e.preventDefault());
+/* tilt steering: hold the phone like a steering wheel */
+const GY={on:false,base:null,raw:0,steer:0,MAX:24,DEAD:2.5};
+function gyRead(e){const a=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(window.orientation||0);
+ const v=a===90?e.beta:(a===270||a===-90)?-e.beta:e.gamma;if(v==null)return;GY.raw=v;if(GY.base===null)GY.base=v;
+ let d=v-GY.base;if(d>180)d-=360;if(d<-180)d+=360;if(Math.abs(d)<GY.DEAD)d=0;else d-=Math.sign(d)*GY.DEAD;
+ const t=Math.max(-1,Math.min(1,d/GY.MAX));GY.steer+=(t-GY.steer)*.35;$('#tilt .tb i').style.left=(50+GY.steer*50)+'%'}
+function gyUI(){$('#tGyro').classList.toggle('act',GY.on);$('#steerPad').classList.toggle('off',GY.on);$('#tilt').hidden=!GY.on||$('#touch').hidden}
+async function gyToggle(){
+ if(GY.on){GY.on=false;GY.steer=0;removeEventListener('deviceorientation',gyRead);gyUI();toast('الجيرو: مقفول');return}
+ if(typeof DeviceOrientationEvent==='undefined'){toast('الموبايل ده مفيهوش جيرو','bad');return}
+ let perm='granted';try{if(DeviceOrientationEvent.requestPermission)perm=await DeviceOrientationEvent.requestPermission()}catch(e){perm='unknown'}
+ if(perm==='denied'&&/iphone|ipad|ipod/i.test(navigator.userAgent)){toast('محتاج تسمح بالحركة عشان الجيرو يشتغل','bad');return}
+ GY.base=null;GY.steer=0;GY.on=true;addEventListener('deviceorientation',gyRead);gyUI();toast('ميّل الموبايل عشان تلف 🎮');
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+ setTimeout(()=>{if(GY.on&&GY.base===null){GY.on=false;removeEventListener('deviceorientation',gyRead);gyUI();toast('مش قادر أقرا إمالة الموبايل، اتأكد إنك سامح بالحركة','bad')}},2500)}
+$('#tGyro').addEventListener('pointerdown',e=>{e.preventDefault();vib();gyToggle()});
+$('#tilt').addEventListener('pointerdown',e=>{e.preventDefault();GY.base=GY.raw;GY.steer=0;vib();toast('اتعملت معايرة ✓','good')});
+window.addEventListener('orientationchange',()=>{GY.base=null});
 {const ab=$('#tAuto');const ui=()=>ab.classList.toggle('act',!!S.autoGas);ui();ab.addEventListener('pointerdown',e=>{e.preventDefault();S.autoGas=!S.autoGas;save();ui();vib();toast(S.autoGas?'بنزين أوتوماتيك: شغال':'بنزين أوتوماتيك: مقفول')})}
 function toggleView(){G.view=G.view==='chase'?'cockpit':'chase';$('#bView').textContent=G.view==='chase'?'منظر من جوه':'منظر من بره';$('#hSpeedBox').hidden=G.view==='cockpit'}
 function setGear(gr){if(G.gear===gr)return;const max=carById(S.car).max;if(Math.abs(G.speed)>max*.05){toast('اقف الأول عشان تغيّر الفتيس','bad');return}G.gear=gr;tone([gr==='R'?392:587],.06,'square',.04);updGearUI()}

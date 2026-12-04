@@ -402,8 +402,8 @@ const CARS=[
 ];
 const BODY_EN={hatch:'Hatchback',sedan:'Sedan',suv:'SUV',coupe:'Coupe',super:'Supercar'};
 CARS.forEach((c,i)=>{const t=c.tp!=null?c.tp:i/(CARS.length-1);c.tier=Math.round(t*20);c.rank=i;c.name=c.brand+' '+c.model;c.max=Math.round(7000+t*11000);c.acc=+(0.9+t*1.2).toFixed(2);c.hand=+(0.95+t*.7-(c.offroad?.06:0)).toFixed(2)});
-// coin value: double for everyone, plus up to double again for the priciest cars
-const coinMult=c=>2*(1+c.rank/(CARS.length-1));
+// coin value: +20% for everyone, rising to +60% with the priciest car
+const coinMult=c=>1.2+.4*c.rank/(CARS.length-1);
 const carById=id=>CARS.find(c=>c.id===id)||CARS[0];
 const kmh=s=>s/50;
 const zeroTo100=c=>(12000/(c.max/6*c.acc));
@@ -1487,7 +1487,7 @@ function update(dt){
  for(let i=i0;i<=i1;i++){const sg=segments[i];
   if(sg.ramp&&!G.air&&!sg.rhit&&Math.abs(G.x-sg.ramp.off)<.32&&G.speed>Math.min(max*.3,2600)){sg.rhit=true;G.air=true;G.airT=0;G.airDur=.6+Math.min(1,pct)*.8;G.spin=0;G.drift=false;$('#combo').textContent='';noise(.15,.15)}
   if(sg.bump&&!sg.bhit&&!G.air){sg.bhit=true;if(i===i0||!segments[i-1].bump){if(G.speed>max*.45){G.speed*=.5;G.shake=.9;noise(.2,.2);toast('مطب! هدّي السرعة','bad')}}}
-  for(const c of sg.coins){if(!c.got&&Math.abs(c.off-G.x)<.3&&(!c.air||G.air)){c.got=true;const gv=Math.round(c.v*coinMult(car)/1000)*1000;G.money+=gv;G.coins++;G.nitro=Math.min(1,G.nitro+.015);if(c.cash){tone([660,880,1320],.07,'triangle',.07);toast(`+${money(gv)} ج`,'good')}else tone([988,1319],.05,'triangle',.05)}}}
+  for(const c of sg.coins){if(!c.got&&Math.abs(c.off-G.x)<.3&&(!c.air||G.air)){c.got=true;const gv=Math.round(c.v*coinMult(car)/500)*500;G.money+=gv;G.coins++;G.nitro=Math.min(1,G.nitro+.015);if(c.cash){tone([660,880,1320],.07,'triangle',.07);toast(`+${money(gv)} ج`,'good')}else tone([988,1319],.05,'triangle',.05)}}}
  G.sky+=dt*pct*pSeg.curve*.02*(G.speed<0?-1:1);
  G.time-=dt;G.crashCd-=dt;G.shake=Math.max(0,G.shake-dt*2.5);
  updTraffic(dt);
@@ -1552,7 +1552,7 @@ function renderShowcase(){
  const gi=$('#gInt').getContext('2d');miniScene(gi,760,380);const prevTH=TH;TH=THEMES.day;drawCockpit(gi,760,380,c,{steer:0,kmh:0,pct:0,t:performance.now()/1000,prog:.35});TH=prevTH;
  const need=c.price-S.money;
  let act='';if(own){act=c.id===S.car?'<button disabled type="button">دي عربيتك</button>':`<button class="primary" data-act="use" type="button">اركبها</button>`}else act=need<=0?`<button class="primary" data-act="buy" type="button">اشتريها بـ ${money(c.price)} ج</button>`:`<button disabled type="button">ناقصك ${money(need)} ج</button>`;
- $('#gInfo').innerHTML=`<div><h3 dir="ltr">${c.name}</h3><div class="insp" dir="ltr">${BODY_EN[c.body]}${c.electric?' · Electric':''}${c.offroad?' · 4x4':''}</div></div><div class="spec"><div><small>أقصى سرعة</small><b>${ar(kmh(c.max))} كم/س</b></div><div><small>قيمة العملة</small><b>×${ar(coinMult(c),1)}</b></div><div><small>٠–١٠٠</small><b>${ar(zeroTo100(c),1)} ث</b></div><div><small>التحكم</small><b>${ar(c.hand*10,1)}/١٧</b></div>${c.offroad?'<div><small>ميزة</small><b>بتمشي على الرصيف</b></div>':''}${c.electric?'<div><small>ميزة</small><b>كهربا · تسارع طلقة</b></div>':''}</div><div class="act"><button type="button" data-act="rev">اسمع الموتور</button> ${act}</div>`;
+ $('#gInfo').innerHTML=`<div><h3 dir="ltr">${c.name}</h3><div class="insp" dir="ltr">${BODY_EN[c.body]}${c.electric?' · Electric':''}${c.offroad?' · 4x4':''}</div></div><div class="spec"><div><small>أقصى سرعة</small><b>${ar(kmh(c.max))} كم/س</b></div><div><small>زيادة العملة</small><b>+${ar(Math.round((coinMult(c)-1)*100))}٪</b></div><div><small>٠–١٠٠</small><b>${ar(zeroTo100(c),1)} ث</b></div><div><small>التحكم</small><b>${ar(c.hand*10,1)}/١٧</b></div>${c.offroad?'<div><small>ميزة</small><b>بتمشي على الرصيف</b></div>':''}${c.electric?'<div><small>ميزة</small><b>كهربا · تسارع طلقة</b></div>':''}</div><div class="act"><button type="button" data-act="rev">اسمع الموتور</button> ${act}</div>`;
 }
 function miniScene(g,w,h){const sk=g.createLinearGradient(0,0,0,h*.5);sk.addColorStop(0,'#3d9bd8');sk.addColorStop(1,'#bfe5f6');g.fillStyle=sk;g.fillRect(0,0,w,h*.5);g.fillStyle='#1d7fae';g.fillRect(0,h*.5,w*.5,h*.5);g.fillStyle='#cfc7b6';g.fillRect(w*.5,h*.5,w*.5,h*.5);
  g.fillStyle='#5a5d62';g.beginPath();g.moveTo(w*.48,h*.5);g.lineTo(w*.52,h*.5);g.lineTo(w*1.1,h);g.lineTo(-w*.1,h);g.fill();g.fillStyle='#ddd';g.fillRect(w*.499,h*.52,2,h*.05);g.fillRect(w*.498,h*.6,3,h*.07);
